@@ -8,7 +8,13 @@ import { decryptCommand } from "./commands/decrypt.js";
 import { editCommand } from "./commands/edit.js";
 import { listCommand } from "./commands/list.js";
 
-import { withFileLocks } from "./utils/files.js";
+import { cleanupCommand } from "./commands/cleanup.js";
+import { withFileLocks } from "./utils/locks.js";
+import { installSignalHandlers } from "./utils/lifecycle.js";
+import { warnAboutLeftovers } from "./utils/leftovers.js";
+import path from "node:path";
+
+installSignalHandlers();
 
 const program = new Command();
 
@@ -44,7 +50,7 @@ program
   .alias("edit")
   .description("Decrypt temporarily, edit, then re-encrypt")
   .argument("<input>", "path to encrypted file")
-  .option("--editor <command>", "editor command; otherwise VISUAL/EDITOR or platform default")
+  .option("--editor <command>", "editor command; otherwise chosen by file type, then VISUAL/EDITOR")
   .action(runLocked(editCommand));
 
 program.command("status <input>").description("Check the Vault header without unlocking").action(run(statusCommand));
@@ -56,8 +62,17 @@ program
   .argument("[directory]", "directory to scan", "./vault")
   .action(run(listCommand));
 
+program
+  .command("cleanup")
+  .description("Find and delete temporary files left by interrupted sessions")
+  .argument("[directory]", "directory that held the protected files", ".")
+  .action(run(cleanupCommand));
+
 function runLocked(handler) {
-  return run((input, options) => withFileLocks(input, options, () => handler(input, options)));
+  return run(async (input, options) => {
+    await warnAboutLeftovers(path.dirname(path.resolve(options.output ?? input)));
+    await withFileLocks(input, options, () => handler(input, options));
+  });
 }
 
 function run(handler) {
@@ -71,7 +86,7 @@ function run(handler) {
         return;
       }
       console.error(`Error: ${error?.message ?? String(error)}`);
-      process.exitCode = 1;
+      process.exitCode = error?.exitCode ?? 1;
     }
   };
 }

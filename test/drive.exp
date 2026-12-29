@@ -1,0 +1,15 @@
+# Usage: expect drive.exp <prompt> <reply> ... -- <command> [args]
+set timeout 20
+set delay [expr {[info exists env(REPLY_DELAY)] ? $env(REPLY_DELAY) : 50}]
+set split [lsearch -exact $argv "--"]
+set steps [lrange $argv 0 [expr {$split - 1}]]
+spawn -noecho {*}[lrange $argv [expr {$split + 1}] end]
+foreach {prompt reply} $steps {
+  expect {
+    -exact $prompt { after $delay; send -- "$reply\r" }
+    timeout { puts "MISSING PROMPT: $prompt"; exit 99 }
+    eof { puts "ENDED BEFORE PROMPT: $prompt"; exit [lindex [wait] 3] }
+  }
+}
+expect { eof {} timeout { puts "TIMED OUT"; exit 98 } }
+exit [lindex [wait] 3]
