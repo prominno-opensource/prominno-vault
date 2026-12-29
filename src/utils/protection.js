@@ -5,7 +5,7 @@ import { promisify } from "node:util";
 
 const run = promisify(execFile);
 
-export async function protectCiphertext(file) {
+export async function protectCiphertext(file, mode = 0o400) {
   if (process.platform === "win32") {
     // Deny data writes and appends only. Leave attributes and rename available
     // so Vault can replace the file without relaxing its data permissions.
@@ -24,5 +24,5 @@ export async function protectCiphertext(file) {
       throw new Error("Cannot enforce Windows write protection. Use an NTFS folder with permission to set file ACLs. " + error.message);
     }
   }
-  await fs.chmod(file, 0o400);
+  await fs.chmod(file, mode);
 }

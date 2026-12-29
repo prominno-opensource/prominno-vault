@@ -1,0 +1,15 @@
+# Runs a command in a shell, as a terminal does, waits for <text>, then closes the terminal.
+# Usage: expect close.exp <text> <hook> <password> <command line>
+set timeout 20
+lassign $argv text hook password line
+spawn -noecho /bin/sh -i
+send -- "$line\r"
+expect "Master password:" {} timeout { exit 99 }
+if {$text ne "Master password:"} {
+  after 100
+  send -- "$password\r"
+  expect -exact $text {} timeout { exit 98 }
+}
+if {$hook ne ""} { exec sh -c $hook }
+after 300
+close

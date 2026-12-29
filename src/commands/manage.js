@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
-import { decryptBuffer, saveEncrypted } from "../crypto/encryption.js";
-import { askPassword } from "../utils/password.js";
+import { decryptStream, resolvePassword, saveEncrypted } from "../crypto/encryption.js";
+import { askNewPassword, askPassword } from "../utils/password.js";
 import { assertInputFile, hasVaultHeader, prepareOutput } from "../utils/files.js";
 
 export async function statusCommand(input) {
@@ -13,14 +13,9 @@ export async function statusCommand(input) {
 
 export async function passwdCommand(input) {
   const { source, save } = await prepareOutput(input);
-  const current = await askPassword();
-  const plaintext = await decryptBuffer(await fs.readFile(source), current);
-  try {
-    const next = await askPassword({ newPassword: true, confirmation: true });
-    if (next === current) throw new Error("Choose a different password.");
-    await saveEncrypted(save, plaintext, next);
-    console.log("Password changed:", source);
-  } finally {
-    plaintext.fill(0);
-  }
+  const current = await resolvePassword(source, await askPassword());
+  const next = await askNewPassword("new password");
+  if (next.normalize("NFC") === current.normalize("NFC")) throw new Error("Choose a different password.");
+  await saveEncrypted(save, decryptStream(source, current), next);
+  console.log("Password changed:", source);
 }
