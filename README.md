@@ -59,7 +59,7 @@ Windows may show Access Denied or offer Save As. An editor with directory permis
 
 Vault decrypts the staged encrypted file and compares its bytes with the input before replacing the original. It marks encrypted output read-only. Use `vault status example.txt` to check the flag. To protect an older writable Vault file, open it with `vault open` and close the editor successfully. Decrypting in place restores writable plaintext.
 
-Read-only mode discourages accidental saves. An editor with permission to replace files can still overwrite or delete them. On Windows, Vault briefly clears the old file's read-only flag during replacement. There are no backups or recovery copies.
+Read-only mode discourages accidental saves. An editor with permission to replace files can still overwrite or delete them. On Windows, Vault briefly clears the old file's read-only flag during replacement. Vault does not keep backups. If an edit cannot be saved normally, it writes an encrypted recovery copy, as described under "New in 2.3".
 
 Vault creates a lock file beside each input and output during changes. Other Vault sessions fail immediately on a locked path. A lock left by a crash is cleared automatically if its session ran on this computer and has ended. Locks from 2.1 and 2.2, or from another computer, must be deleted by hand: do so only after confirming that no Vault session is using the file. Do not mix Vault versions on the same file at the same time.
 
@@ -146,3 +146,14 @@ vault --help
 
 Windows PowerShell also supports `npm link` from the package directory. If global npm permissions cause issues, use `npx` or configure npm's global prefix.
 
+## Reporting problems
+
+Report bugs in [GitHub issues](https://github.com/prominno-opensource/prominno-vault/issues). Never include passwords or private files. For security problems, follow [SECURITY.md](SECURITY.md) instead.
+
+## Contributing
+
+Suggest changes with a pull request. Run `npm test` first. A maintainer reviews every change before it is merged.
+
+## License
+
+[MIT](LICENSE). Built by [Prominno Labs](https://prominno.com).
