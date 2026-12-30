@@ -59,7 +59,7 @@ Windows may show Access Denied or offer Save As. An editor with directory permis
 
 Vault decrypts the staged encrypted file and compares its bytes with the input before replacing the original. It marks encrypted output read-only. Use `vault status example.txt` to check the flag. To protect an older writable Vault file, open it with `vault open` and close the editor successfully. Decrypting in place restores writable plaintext.
 
-Read-only mode discourages accidental saves. An editor with permission to replace files can still overwrite or delete them. On Windows, Vault briefly clears the old file's read-only flag during replacement. Vault does not keep backups. If an edit cannot be saved normally, it writes an encrypted recovery copy, as described under "New in 2.3".
+Read-only mode discourages accidental saves. An editor with permission to replace files can still overwrite or delete them. On Windows, Vault briefly clears the old file's read-only flag during replacement. Vault does not keep backups. If `vault open` cannot save an edit normally, it tries to write an encrypted `.recovered-` copy and prints its location.
 
 Vault creates a lock file beside each input and output during changes. Other Vault sessions fail immediately on a locked path. A lock left by a crash is cleared automatically if its session ran on this computer and has ended. Locks from 2.1 and 2.2, or from another computer, must be deleted by hand: do so only after confirming that no Vault session is using the file. Do not mix Vault versions on the same file at the same time.
 
