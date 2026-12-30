@@ -26,6 +26,15 @@
     "cli"
   ],
   "license": "MIT",
+  "author": "Prominno Labs (https://prominno.com)",
+  "homepage": "https://github.com/prominno-opensource/prominno-vault#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/prominno-opensource/prominno-vault.git"
+  },
+  "bugs": {
+    "url": "https://github.com/prominno-opensource/prominno-vault/issues"
+  },
   "dependencies": {
     "@inquirer/prompts": "^7.8.0",
     "argon2": "^0.44.0",
